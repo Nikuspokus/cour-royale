@@ -45,6 +45,10 @@
 </template>
 
 <script setup>
+definePageMeta({
+  middleware: 'auth'
+})
+
 const letters = [
   { id: 1, from: "Duchesse de Bourgogne", snippet: "Mon cher ami, seriez-vous disponible pour une promenade à l'orangerie demain après midi ? J'ai des nouvelles de la plus haute importance concernant...", time: "14:32", unread: true, avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBt6CSk4BgGZ0J5jhq8GTlBUaful6sndQ4yf-pHlSsFrcVXH0k_58D7PsYbFghc4aYqfwfFsot1SyioxJ-Ed0DoDdv84BKswD4fs4CPGJGY6uJGzSqYFIXUd6_6du0jGby8Itsm-IT12iyCrhB0m9KHLCgJhkCWGgoaO_-jKKcfE70Ch6sr07cYI-LVk8y77INsU5Om7FDu9s1_GeuQ00BiTJHgr9f7dx7HekPfhPvyI1EJvMqKHANPvv68pvVO2SjtHcvREc62jA" },
   { id: 2, from: "L'Observatrice", snippet: "Votre influence a augmenté suite à votre proclamation de ce matin. La Cour observe avec intérêt vos prises de positions...", time: "Hier", unread: false, avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCgXoNEC8-jqNsIgW1Bt9e0hY12GSjIlkm80Vva3b6RAq3tb_eGAceQ2SVp8170r39-RaMd03J_8a7_eIk700c_ru857-QKqKwPvugwvC6coBC-xLnuvq29PiPm1UetyI2CU-DOsqTdhEt7uzYeg0DmS4oM74AGCdZfPrSZ3aRgLN0tq4wZhfh4Ld6N3FwB3eIEeZFN53oxEvs2APnFbUAkoxYhIJ8z72W_4UkI202MLFTuUs_BoM4toYjC8uHBDwa5Hl_jdtY6hA" },

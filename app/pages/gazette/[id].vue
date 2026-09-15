@@ -37,8 +37,12 @@
           </p>
         </div>
 
+        <p v-if="article.teaser" class="font-cursive text-2xl text-primary/90 text-center mt-12 italic">
+          {{ article.teaser }}
+        </p>
+
         <div class="mt-20 pt-12 border-t border-primary/20 flex flex-col items-center gap-6">
-          <p class="font-cursive text-3xl text-primary">Lady Whistledown</p>
+          <p class="font-cursive text-3xl text-primary">Lady Vermeil</p>
           <div class="flex gap-6">
             <button class="flex items-center gap-2 font-label text-[10px] uppercase text-stone-400 hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-sm">favorite</span> J'aime

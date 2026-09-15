@@ -81,7 +81,8 @@ const sendPli = () => {
 // but since we added the plum-velvet bg locally, it should be fine.
 // We might want to tell the layout to hide TopAppBar/Sidebar if we want full immersion.
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>
 

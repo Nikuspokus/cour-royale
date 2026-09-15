@@ -11,7 +11,7 @@
     <!-- Onboarding Step Header -->
     <div class="text-center mb-12 anim-fade-in">
       <span class="font-label text-[10px] uppercase tracking-[0.4em] text-primary/60 mb-2 block">Interrogatoire de la Cour</span>
-      <h2 class="font-headline italic text-4xl md:text-5xl text-primary leading-tight">L'Examen du Duc de Saint-Simon</h2>
+      <h2 class="font-headline italic text-4xl md:text-5xl text-primary leading-tight">L'Examen de Lady Vermeil</h2>
       <div class="flex items-center justify-center gap-4 mt-6">
         <div class="h-[1px] w-12 bg-primary/20"></div>
         <span class="material-symbols-outlined text-sm text-primary">gavel</span>
@@ -38,7 +38,7 @@
     <div class="w-full max-w-lg bg-surface-container-lowest p-10 rounded-sm border border-primary/10 shadow-2xl relative vellum-texture">
       <!-- Portrait of DSS (Cameo Avatar) -->
       <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full border-4 border-stone-900 overflow-hidden shadow-2xl z-20">
-        <img src="/assets/dss-cameo.png" class="w-full h-full object-cover" />
+        <img src="/assets/lady-vermeil-cameo.png" class="w-full h-full object-cover" />
       </div>
 
       <Transition name="fade-slide" mode="out-in">
@@ -72,7 +72,7 @@
     <!-- Sceller / Action Button -->
     <div class="mt-16 flex flex-col items-center gap-6 anim-fade-in" style="animation-delay: 0.3s">
       <WaxSeal @click="nextStep">
-        {{ currentStep === steps.length - 1 ? 'Soumettre au Duc' : 'Continuer' }}
+        {{ currentStep === steps.length - 1 ? 'Soumettre à Lady Vermeil' : 'Continuer' }}
       </WaxSeal>
       <p class="font-label text-[9px] uppercase tracking-[0.4em] text-primary/40 italic">
         "L'insolence sera punie, la dignité récompensée."
@@ -83,11 +83,11 @@
     <div v-if="showSuccess" class="fixed inset-0 z-50 pointer-events-none bg-stone-950/90 flex flex-col items-center justify-center anim-fade-in">
       <div class="text-center space-y-6">
         <div class="relative inline-block">
-          <div class="black-wax-seal mx-auto flex items-center justify-center">DSS</div>
+          <div class="black-wax-seal mx-auto flex items-center justify-center">LV</div>
           <div class="smoke-effect"></div>
         </div>
         <h2 class="font-headline text-5xl text-primary italic">Accepté par Mépris</h2>
-        <p class="font-label tracking-widest text-primary-container uppercase">Le Duc vous octroie 100 Influence (avec condescendance)</p>
+        <p class="font-label tracking-widest text-primary-container uppercase">Lady Vermeil vous octroie 100 Influence (avec condescendance)</p>
       </div>
     </div>
   </div>
@@ -109,9 +109,9 @@ const steps = [
     ]
   },
   {
-    question: "La Gazette du Duc publie une rumeur sur votre famille. Que faites-vous ?",
+    question: "La Gazette de Lady Vermeil publie une rumeur sur votre famille. Que faites-vous ?",
     options: [
-      "Acheter le silence du Duc avec des Louis d'Or.",
+      "Acheter le silence de Lady Vermeil avec des Louis d'Or.",
       "Dénoncer un rival pour détourner l'attention.",
       "Savourer le scandale, l'infamie est une parure."
     ]

@@ -72,7 +72,6 @@ export const useUserStore = defineStore('user', () => {
       // 1. ANONYMIZATION CHECK
       const realName = firebaseUser.value.displayName
       if (realName && activeProfile.name === realName) {
-        console.log("Nom réel détecté. Déclenchement de l'anonymisation...")
         const nobleName = await generateUniqueNobleName()
         await updateDoc(docRef, {
           name: nobleName,
@@ -85,7 +84,6 @@ export const useUserStore = defineStore('user', () => {
       const statsAreZero = (activeProfile.reputation || 0) === 0 && (activeProfile.influence || 0) === 0
       
       if (!hasBrevet || (hasBrevet && statsAreZero && activeProfile.name !== 'Noble de Versailles')) {
-        console.log("[Store] Attribution ou Régularisation du Brevet de Noblesse...")
         const brevet = achievementsData.find(a => a.id === 'brevet_noblesse')
         
         const updates: any = {
@@ -243,7 +241,6 @@ export const useUserStore = defineStore('user', () => {
 
   async function updateProfile(updates: any) {
     const docRef = userProfileDoc.value
-    console.log("[Store] Tentative de updateProfile (v2) avec:", updates)
 
     if (!docRef) {
       console.error("[Store] Erreur: Authentification requise pour modifier le profil.")
@@ -252,7 +249,6 @@ export const useUserStore = defineStore('user', () => {
 
     // Uniqueness check for name updates (Non-blocking if it hangs)
     if (updates.name && updates.name !== user.value.name) {
-      console.log("[Store] Vérification de l'unicité (3s timeout)...")
       try {
         const noblesRef = collection(db, 'nobles')
         const q = query(noblesRef, where('name', '==', updates.name))
@@ -267,19 +263,16 @@ export const useUserStore = defineStore('user', () => {
         }
       } catch (error: any) {
         if (error.message === 'NAME_TAKEN') throw error
-        console.warn("[Store] Uniqueness check ignored:", error.message)
       }
     }
 
-    console.log("[Store] Exécution du scellement (setDoc, 20s timeout)...")
     try {
       // Use setDoc with merge for better robustness across SDK states
       await Promise.race([
         setDoc(docRef, updates, { merge: true }),
         new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_DOC')), 20000))
       ])
-      console.log("[Store] Scellement réussi !")
-      
+
       // Unlock achievement for customizing profile
       if (updates.name) await unlockAchievement('maitre_etiquette')
       
@@ -300,9 +293,7 @@ export const useUserStore = defineStore('user', () => {
 
     // Find achievement details for rewards
     const achievement = achievementsData.find(a => a.id === achievementId)
-    
-    console.log(`[Store] Haut fait débloqué: ${achievementId}`)
-    
+
     const updates: any = {
       unlockedAchievements: [...unlocked, achievementId]
     }

@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profil noble : chacun lit tout le monde (annuaire, présence),
+    // mais ne modifie que sa propre fiche.
+    match /nobles/{nobleId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == nobleId;
+    }
+
+    // Proclamations (Grand Hall) : lecture pour tout connecté,
+    // création liée à son propre uid, mise à jour limitée aux likes.
+    match /proclamations/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.authorId;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy']);
+      allow delete: if false;
+    }
+
+    // Chroniques Gazette générées par IA : lecture pour tout connecté,
+    // création par n'importe quel noble connecté (déclenche la génération),
+    // jamais modifiées après coup.
+    match /articles/{articleId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    // État partagé du compteur/cooldown Lady Vermeil (un seul doc).
+    match /meta/dssState {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.resource.data.keys().hasOnly(['lastTrigger', 'messagesSinceLastTrigger']);
+    }
+  }
+}

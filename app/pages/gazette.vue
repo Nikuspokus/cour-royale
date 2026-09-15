@@ -1,6 +1,6 @@
 <template>
   <div class="gazette-page min-h-screen bg-background pb-32">
-    <!-- Lady Whistledown Style Newspaper -->
+    <!-- Lady Vermeil Style Newspaper -->
     <main class="px-8 md:px-12 max-w-4xl mx-auto parchment-texture min-h-screen shadow-2xl relative z-10 pt-16">
       
       <!-- Newspaper Header (Masthead) -->
@@ -11,22 +11,22 @@
             @click="generateGossip" 
             :disabled="isGenerating"
             class="w-full h-full rounded-full overflow-hidden border-4 border-stone-800 shadow-xl hover:border-primary transition-all duration-700 hover:scale-110 disabled:grayscale disabled:opacity-50 cursor-pointer flex items-center justify-center bg-stone-900"
-            title="Invoquer le Duc de Saint-Simon"
+            title="Invoquer Lady Vermeil"
           >
-            <img src="/assets/dss-cameo.png" class="w-full h-full object-cover pointer-events-none" :class="{'animate-pulse': isGenerating}" />
+            <img src="/assets/lady-vermeil-cameo.png" class="w-full h-full object-cover pointer-events-none" :class="{'animate-pulse': isGenerating}" />
             <div v-if="isGenerating" class="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span class="material-symbols-outlined text-white animate-spin">history_edu</span>
             </div>
           </button>
           <div v-if="isGenerating" class="absolute top-full right-0 mt-4 bg-stone-900 text-white p-3 shadow-xl rounded-sm border border-primary/20 min-w-[200px] anim-fade-in z-[60]">
-            <p class="font-typewriter text-[10px] uppercase tracking-widest">Le Duc consigne vos fautes...</p>
+            <p class="font-typewriter text-[10px] uppercase tracking-widest">Lady Vermeil consigne vos fautes...</p>
           </div>
         </div>
 
         <div class="flex justify-center mb-6 anim-fade-in">
           <span class="material-symbols-outlined text-primary text-6xl" style="font-variation-settings: 'FILL' 1;">history_edu</span>
         </div>
-        <h2 class="font-headline italic text-4xl md:text-6xl text-stone-900 mb-6 tracking-tighter">La Chronique du Duc</h2>
+        <h2 class="font-headline italic text-4xl md:text-6xl text-stone-900 mb-6 tracking-tighter">La Chronique de Lady Vermeil</h2>
         
         <div class="flex justify-between items-center border-y-2 border-primary/10 py-4 px-6 font-label text-xs md:text-sm uppercase tracking-[0.4em] text-stone-500">
           <span>Versailles, le {{ currentDate }}</span>
@@ -56,7 +56,7 @@
             <span class="material-symbols-outlined text-6xl text-stone-300">drafts</span>
             <h3 class="font-headline text-3xl text-stone-800 italic">Le silence règne à la Cour...</h3>
             <p class="font-body text-lg text-stone-500">
-              Le Duc de Saint-Simon n'a pour l'instant consigné aucun mémoire. 
+              Lady Vermeil n'a pour l'instant consigné aucun mémoire.
               Peut-être les nobles sont-ils trop prudents, ou les secrets trop bien gardés ?
             </p>
             <p class="font-label text-xs uppercase tracking-widest text-primary pt-4">
@@ -94,12 +94,12 @@
             <div class="flex justify-between items-center pt-8 border-t border-primary/5">
               <div class="flex items-center gap-4">
                 <div class="relative">
-                  <div class="black-wax-seal">DSS</div>
+                  <div class="black-wax-seal">LV</div>
                   <div class="smoke-effect"></div>
                 </div>
                 <div>
                   <p class="font-label text-[10px] uppercase text-stone-400">Attesté par</p>
-                  <p class="font-headline font-bold text-stone-800">Le Duc de Saint-Simon</p>
+                  <p class="font-headline font-bold text-stone-800">Lady Vermeil</p>
                 </div>
               </div>
               <NuxtLink :to="`/gazette/${leadArticle.id}`" class="font-label text-xs text-primary font-bold hover:underline tracking-widest uppercase">Ouvrir le mémoire</NuxtLink>
@@ -110,7 +110,7 @@
         <!-- Closing Note -->
         <footer class="mt-24 pt-12 border-t-2 border-primary/20 text-center space-y-4">
           <p class="font-cursive text-3xl text-primary">Consigné pour l'éternité,</p>
-          <p class="font-headline text-4xl font-black text-stone-800 tracking-widest uppercase italic">DSS</p>
+          <p class="font-headline text-4xl font-black text-stone-800 tracking-widest uppercase italic">Lady Vermeil</p>
         </footer>
 
       </div>
@@ -141,12 +141,14 @@ const isGenerating = ref(false)
 const generateGossip = async () => {
   isGenerating.value = true
   try {
-    await courtStore.triggerWhistledown()
+    await courtStore.triggerLadyVermeil()
   } catch (e) {
     if (e.message === "insuffisance_de_potins") {
-      alert("Le Duc bâille... Il n'y a pas assez de potins croustillants (au moins 3) au Grand Hall pour justifier son précieux temps.")
+      alert("Lady Vermeil soupire... Il n'y a pas assez de potins croustillants (au moins 3) au Grand Hall pour justifier sa précieuse plume.")
+    } else if (e.message === "plume_encore_humide") {
+      alert("Lady Vermeil vient tout juste de sceller sa dernière lettre. Sa plume est encore humide d'encre... patience, une nouvelle chronique se prépare.")
     } else {
-      alert("Le Duc est indisposé (Erreur API), revenez plus tard.")
+      alert("Lady Vermeil est indisposée, revenez plus tard.")
     }
   } finally {
     isGenerating.value = false

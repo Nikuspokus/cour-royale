@@ -388,7 +388,8 @@ const logout = async () => {
 }
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>
 

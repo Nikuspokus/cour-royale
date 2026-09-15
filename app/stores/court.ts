@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { useFirestore, useCollection } from 'vuefire'
-import { collection, doc, addDoc, updateDoc, arrayUnion, arrayRemove, query, orderBy, limit } from 'firebase/firestore'
+import { collection, doc, addDoc, updateDoc, arrayUnion, arrayRemove, query, orderBy, limit, runTransaction } from 'firebase/firestore'
 import { useUserStore } from './user'
 import mockData from '~/data/mock_data.json'
 
@@ -8,10 +8,36 @@ export const useCourtStore = defineStore('court', () => {
   const db = useFirestore()
   const userStore = useUserStore()
 
-  // State for DSS Automation
-  const lastDssTrigger = ref(0)
-  const messagesCountSinceLastDss = ref(0)
+  // DSS Automation: cooldown/counter live in Firestore (meta/dssState),
+  // shared across every noble, so it doesn't reset on refresh or per-tab.
   const isDssProcessing = ref(false)
+  const dssCooldownMs = 10 * 60 * 1000
+  const dssStateRef = doc(db, 'meta', 'dssState')
+
+  // Atomically checks + claims a trigger slot. bumpCounter counts this call
+  // as a new message (auto-trigger path); requireVolume also needs >=2
+  // messages banked (skipped for the manual "generate now" button).
+  async function claimDssSlot(opts: { bumpCounter: boolean; requireVolume: boolean }) {
+    const now = Date.now()
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(dssStateRef)
+      const data = snap.exists() ? snap.data() as any : {}
+      const lastTrigger = data.lastTrigger || 0
+      const count = (data.messagesSinceLastTrigger || 0) + (opts.bumpCounter ? 1 : 0)
+
+      const timeOk = (now - lastTrigger) > dssCooldownMs
+      const volumeOk = !opts.requireVolume || count >= 2
+
+      if (timeOk && volumeOk) {
+        tx.set(dssStateRef, { lastTrigger: now, messagesSinceLastTrigger: 0 }, { merge: true })
+        return true
+      }
+      if (opts.bumpCounter) {
+        tx.set(dssStateRef, { messagesSinceLastTrigger: count, lastTrigger }, { merge: true })
+      }
+      return false
+    })
+  }
 
   // Real-time collection for proclamations
   const postsQuery = query(collection(db, 'proclamations'), orderBy('timestamp', 'desc'), limit(50))
@@ -72,35 +98,18 @@ export const useCourtStore = defineStore('court', () => {
     await userStore.addInfluence(10)
     await userStore.incrementStat('postsCount', 1)
 
-    // DSS LOGIC: Check if it's time to trigger a new scandal
-    messagesCountSinceLastDss.value++
-    checkDssTrigger()
-  }
-
-  async function checkDssTrigger() {
+    // DSS LOGIC: bank this message, auto-trigger a chronicle if conditions are met
     if (isDssProcessing.value) return
-
-    const now = Date.now()
-    const tenMinutes = 10 * 60 * 1000
-    
-    // CONDITIONS: At least 2 new messages AND 10 mins since last chronicle
-    const timeCondition = (now - lastDssTrigger.value) > tenMinutes
-    const volumeCondition = messagesCountSinceLastDss.value >= 2
-
-    if (timeCondition && volumeCondition) {
-      console.log("[Store] Conditions réunies pour le Duc. Déclenchement...");
+    const shouldTrigger = await claimDssSlot({ bumpCounter: true, requireVolume: true })
+    if (shouldTrigger) {
       isDssProcessing.value = true
       try {
-        await triggerWhistledown()
-        lastDssTrigger.value = now
-        messagesCountSinceLastDss.value = 0
+        await generateChronicle()
       } catch (err) {
         console.error("[Store] Le Duc a eu un empêchement:", err)
       } finally {
         isDssProcessing.value = false
       }
-    } else if (!timeCondition) {
-      console.log(`[Store] Le Duc se repose. Prochaine chronique possible dans ${Math.round((tenMinutes - (now - lastDssTrigger.value)) / 1000)}s`)
     }
   }
 
@@ -112,13 +121,23 @@ export const useCourtStore = defineStore('court', () => {
     return clubs.value.find(c => c.id === id)
   }
 
-  async function triggerWhistledown() {
+  // Manual "generate now" button: same cooldown, no message-volume requirement.
+  async function triggerLadyVermeil() {
     if (posts.value.length < 3) {
       throw new Error("insuffisance_de_potins")
     }
 
+    const claimed = await claimDssSlot({ bumpCounter: false, requireVolume: false })
+    if (!claimed) {
+      throw new Error("plume_encore_humide")
+    }
+
+    return generateChronicle()
+  }
+
+  async function generateChronicle() {
     try {
-      const response = await fetch('/api/whistledown/gossip', {
+      const response = await fetch('/api/vermeil/gossip', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -130,21 +149,22 @@ export const useCourtStore = defineStore('court', () => {
         })
       })
 
-      if (!response.ok) throw new Error('Échec API Whistledown')
+      if (!response.ok) throw new Error('Échec API Vermeil')
 
       const gossip = await response.json()
       if (!gossip) return
 
-      // Publish to Firestore articles collection with the new DSS brand
+      // Publish to Firestore articles collection under the Lady Vermeil brand
       await addDoc(collection(db, 'articles'), {
-        id: `dss-${Date.now()}`,
+        id: `vermeil-${Date.now()}`,
         title: gossip.title,
         excerpt: gossip.content.substring(0, 150) + '...',
         content: gossip.content,
-        author: 'Le Duc DSS',
-        authorAvatar: '/assets/dss-cameo.png',
+        teaser: gossip.teaser || null,
+        author: 'Lady Vermeil',
+        authorAvatar: '/assets/lady-vermeil-cameo.png',
         image: '/assets/gazette-lead.png', // Festive ball at Versailles
-        category: 'Chronique du Duc',
+        category: 'Chronique de Lady Vermeil',
         readTime: '3 min',
         scandalLevel: gossip.scandalLevel,
         targetNoble: gossip.targetNoble || null,
@@ -168,6 +188,6 @@ export const useCourtStore = defineStore('court', () => {
     addPost,
     getArticle,
     getClub,
-    triggerWhistledown
+    triggerLadyVermeil
   }
 })

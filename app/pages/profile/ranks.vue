@@ -87,6 +87,7 @@ const formatInfluence = (val) => {
 }
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>

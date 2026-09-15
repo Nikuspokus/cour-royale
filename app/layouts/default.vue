@@ -1,5 +1,7 @@
 <template>
   <div class="relative min-h-screen bg-background overflow-x-hidden">
+    <VermeilToast v-if="userStore.firebaseUser" />
+
     <!-- Desktop Navigation -->
     <DesktopSidebar v-if="showSidebar" class="hidden md:flex" />
 
@@ -20,7 +22,10 @@
 </template>
 
 <script setup>
+import { useUserStore } from '~/stores/user'
+
 const route = useRoute()
+const userStore = useUserStore()
 
 // Show sidebar on all pages except index and onboarding
 const showSidebar = computed(() => !['index', 'onboarding-debutantes'].includes(route.name))

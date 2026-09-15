@@ -141,6 +141,7 @@ const enterClub = (club) => {
 }
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>

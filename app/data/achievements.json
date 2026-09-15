@@ -103,7 +103,7 @@
     "id": "sujet_scandale",
     "slug": "sujet-du-scandale",
     "name": "Sujet du Scandale",
-    "description": "A été nommé par le Duc de Saint-Simon dans la Gazette.",
+    "description": "A été nommé par Lady Vermeil dans la Gazette.",
     "icon": "visibility",
     "category": "Gazette",
     "rewardReputation": 300,
