@@ -1,0 +1,17 @@
+# Déploiement Netlify : chaque push sur main met le site à jour,
+# chaque PR obtient une URL de prévisualisation (deploy preview).
+[build]
+  command = "npm run generate"
+  publish = ".output/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Valeurs publiques (clé anon protégée par la RLS) : pas un secret.
+  SUPABASE_URL = "https://nhqgxtmxurxhlbtppaeg.supabase.co"
+  SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ocWd4dG14dXJ4aGxidHBwYWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MTgzNTUsImV4cCI6MjExMTQ5NDM1NX0.7XoyouQEbG6f8cD4ACEwCUTshmKdvH15zILIeRLQ3zk"
+
+# Fallback SPA (doublon volontaire de public/_redirects)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
