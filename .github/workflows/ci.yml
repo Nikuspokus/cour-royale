@@ -1,0 +1,26 @@
+# Vérifie chaque PR avant fusion : le build statique doit passer.
+# Garde-fou pour les modifications faites depuis Claude mobile.
+name: Vérification PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NUXT_APP_BASE_URL: /cour-royale/
+      SUPABASE_URL: https://nhqgxtmxurxhlbtppaeg.supabase.co
+      SUPABASE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ocWd4dG14dXJ4aGxidHBwYWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MTgzNTUsImV4cCI6MjExMTQ5NDM1NX0.7XoyouQEbG6f8cD4ACEwCUTshmKdvH15zILIeRLQ3zk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run generate

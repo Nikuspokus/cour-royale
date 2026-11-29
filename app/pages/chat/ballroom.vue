@@ -43,6 +43,8 @@
 </template>
 
 <script setup>
+definePageMeta({ middleware: 'auth' })
+
 const messages = [
   { id: 1, author: "Comtesse de V.", text: "Le Baron semble bien distrait ce soir, ne trouvez-vous pas ?", time: "22:14", avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBt6CSk4BgGZ0J5jhq8GTlBUaful6sndQ4yf-pHlSsFrcVXH0k_58D7PsYbFghc4aYqfwfFsot1SyioxJ-Ed0DoDdv84BKswD4fs4CPGJGY6uJGzSqYFIXUd6_6du0jGby8Itsm-IT12iyCrhB0m9KHLCgJhkCWGgoaO_-jKKcfE70Ch6sr07cYI-LVk8y77INsU5Om7FDu9s1_GeuQ00BiTJHgr9f7dx7HekPfhPvyI1EJvMqKHANPvv68pvVO2SjtHcvREc62jA" },
   { id: 2, author: "Moi", text: "Certaines rumeurs disent qu'il a perdu son domaine au jeu.", time: "22:15", own: true, avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCUzVRNWnlyF-RhP7h0j44V5c9_3kW_oN5RDuSYKgUMIeA4N2It6lX9uliw9CeYg8_7ZmDspo7XHSe_V-9QGc1F2OkWuOPDe9CxuU4tin-i6sjXFq4L9oOnNtPg3iLg2GY9Su40nGb-UkdB9DD_l2ahnvmY3IKTXB5_YHXZuapcnGrSImvJEzvSUDZqemsqENQ-NVL4FTL8R4n6UFMWbyT9hsvaRuIAkMbtaUGmL3VHCHHj8JwvRmeGVihZ5PWjKwmEuiztQINzGA" },

@@ -171,6 +171,7 @@ const postProclamation = async () => {
 }
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>

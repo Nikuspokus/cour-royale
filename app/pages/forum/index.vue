@@ -43,6 +43,8 @@
 </template>
 
 <script setup>
+definePageMeta({ middleware: 'auth' })
+
 const debates = [
   {
     id: 1,
