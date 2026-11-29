@@ -39,7 +39,7 @@
     </main>
 
     <!-- Message Composition Area (Nightstand feel) -->
-    <div class="fixed bottom-0 md:bottom-0 left-0 lg:left-72 right-0 px-6 pb-24 md:pb-8 flex justify-center z-20 pointer-events-none">
+    <div class="fixed bottom-0 md:bottom-0 left-0 md:left-72 right-0 px-6 pb-24 md:pb-8 flex justify-center z-20 pointer-events-none">
       <div class="w-full max-w-2xl bg-royal-ink/90 backdrop-blur-md p-4 rounded-xl border border-outline-variant/10 pointer-events-auto shadow-2xl">
         <div class="relative flex items-center justify-between gap-6">
           <div class="flex-grow bg-[#fdfcf8] parchment-texture rounded-sm p-4 shadow-inner border border-primary/10">
