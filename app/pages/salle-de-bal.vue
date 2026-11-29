@@ -27,7 +27,7 @@
     <main class="max-w-2xl mx-auto px-6 py-12 space-y-10">
       <div v-for="(msg, index) in messages" :key="index" class="flex gap-4 items-start anim-fade-in-up" :style="{ animationDelay: `${index * 0.1}s` }">
         <div class="relative flex-shrink-0 group cursor-pointer">
-          <CameoAvatar :src="msg.avatar" size="sm" :class="{ 'ring-2 ring-primary ring-offset-2': msg.isNoble }" />
+          <CameoAvatar :src="asset(msg.avatar)" size="sm" :class="{ 'ring-2 ring-primary ring-offset-2': msg.isNoble }" />
           <div v-if="msg.isNoble" class="absolute -top-1 -right-1 bg-primary p-0.5 rounded-full shadow-lg">
             <span class="material-symbols-outlined text-[8px] text-white" style="font-variation-settings: 'FILL' 1">grade</span>
           </div>

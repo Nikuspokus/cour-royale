@@ -13,7 +13,7 @@
             class="w-full h-full rounded-full overflow-hidden border-4 border-stone-800 shadow-xl hover:border-primary transition-all duration-700 hover:scale-110 disabled:grayscale disabled:opacity-50 cursor-pointer flex items-center justify-center bg-stone-900"
             title="Invoquer Lady Vermeil"
           >
-            <img src="/assets/lady-vermeil-cameo.png" class="w-full h-full object-cover pointer-events-none" :class="{'animate-pulse': isGenerating}" />
+            <img :src="asset('/assets/lady-vermeil-cameo.png')" class="w-full h-full object-cover pointer-events-none" :class="{'animate-pulse': isGenerating}" />
             <div v-if="isGenerating" class="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span class="material-symbols-outlined text-white animate-spin">history_edu</span>
             </div>

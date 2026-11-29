@@ -21,7 +21,7 @@
           :class="[letter.unread ? 'border-l-4 border-l-tertiary' : '']"
         >
           <div class="flex gap-4 items-center">
-            <CameoAvatar :src="letter.avatar" size="md" class="flex-shrink-0" />
+            <CameoAvatar :src="asset(letter.avatar)" size="md" class="flex-shrink-0" />
             <div class="flex-1 min-w-0">
               <div class="flex justify-between items-start mb-2">
                 <h3 class="font-headline font-bold text-lg text-stone-800">{{ letter.from }}</h3>

@@ -59,7 +59,7 @@
           <div v-else class="max-w-md space-y-4 anim-fade-in relative">
             <!-- WAX SEAL TARGET AREA -->
             <div ref="sealRef" class="absolute -right-8 -bottom-8 w-24 h-24 pointer-events-none opacity-0 z-50">
-              <img src="/assets/wax-seal-stamp.png" class="w-full h-full object-contain drop-shadow-2xl" />
+              <img :src="asset('/assets/wax-seal-stamp.png')" class="w-full h-full object-contain drop-shadow-2xl" />
             </div>
 
             <textarea 

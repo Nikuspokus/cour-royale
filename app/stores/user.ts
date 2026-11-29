@@ -36,7 +36,7 @@ export const useUserStore = defineStore('user', () => {
     const p = profile.value
     return {
       name: p?.name ?? 'Noble de Versailles',
-      avatar: p?.avatar ?? DEFAULT_AVATAR,
+      avatar: asset(p?.avatar ?? DEFAULT_AVATAR),
       reputation: p?.reputation ?? 0,
       influence: p?.influence ?? 0,
       stats: {
@@ -141,7 +141,8 @@ export const useUserStore = defineStore('user', () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/confirm?redirect=${encodeURIComponent(redirect)}`
+        // baseURL : '/' en local, '/cour-royale/' sur GitHub Pages
+        redirectTo: `${window.location.origin}${useRuntimeConfig().app.baseURL}confirm?redirect=${encodeURIComponent(redirect)}`
       }
     })
     if (error) console.error('Échec de la connexion royale :', error.message)

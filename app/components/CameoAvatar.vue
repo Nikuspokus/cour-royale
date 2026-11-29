@@ -9,7 +9,7 @@
     <!-- The Inner Silhouette Container -->
     <div class="relative h-full w-full overflow-hidden rounded-[50%_50%_50%_50%_/_60%_60%_40%_40%] bg-surface-container-high border-[1px] border-black/10">
       <img 
-        :src="src" 
+        :src="asset(src)" 
         class="w-full h-full object-cover object-center oil-painting-filter transition-transform duration-700 group-hover:scale-110" 
         alt="Noble Silhouette"
       />
