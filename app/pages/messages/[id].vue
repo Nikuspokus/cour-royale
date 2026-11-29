@@ -111,15 +111,3 @@ definePageMeta({
 })
 </script>
 
-<style scoped>
-/* Sous mobile, la barre du haut est fixe (~6.5rem) : on décale le fil et l'en-tête collant */
-.messages-thread {
-  padding-top: 6.5rem;
-}
-
-@media (min-width: 768px) {
-  .messages-thread {
-    padding-top: 0;
-  }
-}
-</style>
