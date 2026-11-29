@@ -10,29 +10,23 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@nuxtjs/tailwindcss',
     '@vueuse/nuxt',
-    'nuxt-vuefire'
+    '@nuxtjs/supabase'
   ],
-  vuefire: {
-    auth: {
-      enabled: true,
-      sessionCookie: true
-    },
-    config: {
-      apiKey: process.env.NUXT_PUBLIC_FIREBASE_API_KEY,
-      authDomain: process.env.NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-      projectId: process.env.NUXT_PUBLIC_FIREBASE_PROJECT_ID,
-      storageBucket: process.env.NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: process.env.NUXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-      appId: process.env.NUXT_PUBLIC_FIREBASE_APP_ID,
-      measurementId: process.env.NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+  // Auth + base de données : Supabase (remplace Firebase/VueFire)
+  // Variables lues au build : SUPABASE_URL et SUPABASE_KEY (clé anon/publishable)
+  supabase: {
+    redirect: false,          // on garde notre middleware `auth` (pages publiques possibles)
+    useSsrCookies: false,     // app 100 % SPA : session en localStorage
+    types: false,
+    clientOptions: {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
     }
-  },
-  runtimeConfig: {
-    geminiApiKey: process.env.NUXT_GEMINI_API_KEY
   },
   app: {
     head: {
       title: 'Cour Royale',
+      // viewport-fit=cover : nécessaire pour env(safe-area-inset-*) sur iPhone
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

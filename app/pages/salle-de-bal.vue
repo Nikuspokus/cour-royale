@@ -27,7 +27,7 @@
     <main class="max-w-2xl mx-auto px-6 py-12 space-y-10">
       <div v-for="(msg, index) in messages" :key="index" class="flex gap-4 items-start anim-fade-in-up" :style="{ animationDelay: `${index * 0.1}s` }">
         <div class="relative flex-shrink-0 group cursor-pointer">
-          <CameoAvatar :src="msg.avatar" size="sm" :class="{ 'ring-2 ring-primary ring-offset-2': msg.isNoble }" />
+          <CameoAvatar :src="asset(msg.avatar)" size="sm" :class="{ 'ring-2 ring-primary ring-offset-2': msg.isNoble }" />
           <div v-if="msg.isNoble" class="absolute -top-1 -right-1 bg-primary p-0.5 rounded-full shadow-lg">
             <span class="material-symbols-outlined text-[8px] text-white" style="font-variation-settings: 'FILL' 1">grade</span>
           </div>
@@ -41,14 +41,14 @@
             <span class="font-label text-[8px] uppercase tracking-widest opacity-40">{{ msg.time }}</span>
           </div>
           <div 
-            class="bg-white/80 backdrop-blur-sm p-4 rounded-xl border border-primary/5 shadow-sm relative vellum-texture"
+            class="bg-white/80 backdrop-blur-sm p-4 rounded-xl border border-primary/5 shadow-sm relative vellum-texture group"
             :class="{ 'bg-primary-container/10 border-primary/20': msg.isNoble }"
           >
             <p class="font-body text-base text-stone-800 leading-relaxed">
               {{ msg.text }}
             </p>
             <!-- Whisper Action for nobles -->
-            <button class="absolute -bottom-2 -right-2 bg-white shadow-md border border-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button class="absolute -bottom-2 -right-2 bg-white shadow-md border border-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100">
               <span class="material-symbols-outlined text-[10px] text-primary">record_voice_over</span>
               <span class="font-label text-[8px] uppercase tracking-tighter">Chuchoter</span>
             </button>
@@ -58,7 +58,7 @@
     </main>
 
     <!-- Sticky Composition Bar -->
-    <div class="fixed bottom-24 left-0 right-0 lg:left-72 px-6 flex justify-center z-30 pointer-events-none">
+    <div class="fixed bottom-24 left-0 right-0 md:left-72 px-6 flex justify-center z-30 pointer-events-none">
       <div class="w-full max-w-2xl pointer-events-auto">
         <div class="bg-white/90 backdrop-blur-md p-3 rounded-full shadow-2xl border border-primary/10 flex items-center gap-4">
           <div class="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center text-primary">

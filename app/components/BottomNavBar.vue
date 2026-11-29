@@ -1,5 +1,5 @@
 <template>
-  <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-[#fbf9f4]/90 dark:bg-stone-950/90 backdrop-blur-md border-t-2 border-primary/20 shadow-[0_-8px_30px_rgba(0,0,0,0.05)] rounded-t-[2rem]">
+  <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] bg-[#fbf9f4]/90 dark:bg-stone-950/90 backdrop-blur-md border-t-2 border-primary/20 shadow-[0_-8px_30px_rgba(0,0,0,0.05)] rounded-t-[2rem]">
     <!-- Decorative Gold Thread -->
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-[1px] bg-primary"></div>
 
@@ -16,7 +16,7 @@
         <span class="material-symbols-outlined" :style="route.path === item.path ? 'font-variation-settings: \'FILL\' 1' : ''">
           {{ item.icon }}
         </span>
-        <span class="font-label text-[10px] uppercase tracking-widest mt-1">{{ item.label }}</span>
+        <span class="font-label text-[10px] uppercase tracking-wider mt-1 whitespace-nowrap">{{ item.label }}</span>
       </div>
     </NuxtLink>
   </nav>
@@ -26,7 +26,7 @@
 const route = useRoute()
 
 const navItems = [
-  { label: 'Le Grand Hall', path: '/hall', icon: 'fort' },
+  { label: 'Hall', path: '/hall', icon: 'fort' },
   { label: 'Sceaux', path: '/messages', icon: 'history_edu' },
   { label: 'Bal', path: '/salle-de-bal', icon: 'theater_comedy' },
   { label: 'Gazette', path: '/gazette', icon: 'newspaper' },

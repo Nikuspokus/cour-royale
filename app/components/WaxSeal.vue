@@ -5,7 +5,7 @@
   >
     <!-- Wax Seal Prepend (Miniature) -->
     <div class="relative w-8 h-8 flex items-center justify-center -ml-2 drop-shadow-md">
-      <img src="/assets/wax-seal-stamp-nobg.png" alt="Seal" class="w-full h-full object-contain" />
+      <img :src="asset('/assets/wax-seal-stamp-nobg.png')" alt="Seal" class="w-full h-full object-contain" />
     </div>
 
     <!-- Button Text -->

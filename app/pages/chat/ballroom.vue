@@ -12,7 +12,7 @@
     <!-- Chat Messages -->
     <div class="flex-1 overflow-y-auto p-6 space-y-6 royal-scroll-hide">
       <div v-for="msg in messages" :key="msg.id" :class="['flex gap-4', msg.own ? 'flex-row-reverse' : '']">
-        <CameoAvatar :src="msg.avatar" size="sm" class="flex-shrink-0" />
+        <CameoAvatar :src="asset(msg.avatar)" size="sm" class="flex-shrink-0" />
         <div :class="['max-w-[70%] space-y-1', msg.own ? 'text-right' : '']">
           <p class="text-[10px] font-label uppercase tracking-tighter text-primary-container opacity-60">{{ msg.author }}</p>
           <div :class="[

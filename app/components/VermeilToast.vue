@@ -6,7 +6,7 @@
       @click="goToArticle"
     >
       <div class="bg-stone-900 text-white rounded-sm shadow-2xl border border-primary/30 p-4 flex gap-3 items-start">
-        <img src="/assets/lady-vermeil-cameo.png" class="w-10 h-10 rounded-full object-cover border border-primary/40 shrink-0" />
+        <img :src="asset('/assets/lady-vermeil-cameo.png')" class="w-10 h-10 rounded-full object-cover border border-primary/40 shrink-0" />
         <div class="space-y-1 min-w-0">
           <p class="font-label text-[10px] uppercase tracking-widest text-primary">Lady Vermeil a publié</p>
           <p class="font-headline text-sm italic leading-snug truncate-2-lines">{{ latestTitle }}</p>

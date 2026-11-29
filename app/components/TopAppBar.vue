@@ -11,7 +11,7 @@
       <h1 class="text-2xl font-serif italic text-primary dark:text-primary-container tracking-tighter uppercase font-black">COUR ROYALE</h1>
     </div>
     
-    <div v-if="!isHome && userStore.firebaseUser" class="flex items-center gap-4 anim-fade-in" style="animation-delay: 0.2s">
+    <div v-if="!isHome && userStore.authUser" class="flex items-center gap-4 anim-fade-in" style="animation-delay: 0.2s">
       <!-- Rank Summary (Mini) -->
       <div class="hidden sm:flex flex-col items-end">
         <span class="font-label text-[9px] uppercase tracking-[0.2em] text-primary/60 mb-0.5">{{ userStore.currentRank.title }}</span>

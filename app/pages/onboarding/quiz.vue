@@ -38,7 +38,7 @@
     <div class="w-full max-w-lg bg-surface-container-lowest p-10 rounded-sm border border-primary/10 shadow-2xl relative vellum-texture">
       <!-- Portrait of DSS (Cameo Avatar) -->
       <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full border-4 border-stone-900 overflow-hidden shadow-2xl z-20">
-        <img src="/assets/lady-vermeil-cameo.png" class="w-full h-full object-cover" />
+        <img :src="asset('/assets/lady-vermeil-cameo.png')" class="w-full h-full object-cover" />
       </div>
 
       <Transition name="fade-slide" mode="out-in">
