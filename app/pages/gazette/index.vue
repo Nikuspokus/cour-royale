@@ -1,12 +1,12 @@
 <template>
   <div class="gazette-page min-h-screen bg-background pb-32">
     <!-- Lady Vermeil Style Newspaper -->
-    <main class="px-8 md:px-12 max-w-4xl mx-auto parchment-texture min-h-screen shadow-2xl relative z-10 pt-16">
+    <main class="px-8 md:px-12 max-w-4xl mx-auto parchment-texture min-h-screen shadow-2xl relative z-10 pt-8 md:pt-16">
       
       <!-- Newspaper Header (Masthead) -->
       <header class="text-center mb-16 border-b-8 border-double border-primary/20 pb-12 relative">
         <!-- AI Trigger: The DSS Cameo -->
-        <div class="absolute top-0 right-0 z-50 group w-20 h-20 md:w-24 md:h-24">
+        <div class="absolute top-0 right-0 z-50 group w-14 h-14 md:w-24 md:h-24">
           <button 
             @click="generateGossip" 
             :disabled="isGenerating"
@@ -28,11 +28,22 @@
         </div>
         <h2 class="font-headline italic text-4xl md:text-6xl text-stone-900 mb-6 tracking-tighter">La Chronique de Lady Vermeil</h2>
         
-        <div class="flex justify-between items-center border-y-2 border-primary/10 py-4 px-6 font-label text-xs md:text-sm uppercase tracking-[0.4em] text-stone-500">
+        <div class="flex justify-between items-center gap-4 border-y-2 border-primary/10 py-4 px-2 md:px-6 font-label text-[10px] md:text-sm uppercase tracking-[0.15em] md:tracking-[0.4em] text-stone-500">
           <span>Versailles, le {{ currentDate }}</span>
           <span class="font-headline font-bold text-primary tracking-widest hidden md:inline">MÉMOIRE N° MDCCLXXIV</span>
           <span>Prix: Royal</span>
         </div>
+
+        <button
+          type="button"
+          :disabled="isGenerating"
+          class="mt-8 inline-flex items-center gap-3 px-6 py-3 rounded-full bg-stone-900 text-primary-container border border-primary/40 shadow-xl font-label text-[10px] md:text-xs uppercase tracking-[0.3em] active:scale-95 transition-all disabled:opacity-60"
+          @click="generateGossip"
+        >
+          <span class="material-symbols-outlined text-lg" :class="{ 'animate-spin': isGenerating }">history_edu</span>
+          {{ isGenerating ? 'Lady Vermeil prend la plume...' : 'Invoquer Lady Vermeil' }}
+        </button>
+        <p class="mt-3 font-body italic text-xs text-stone-400">Il faut au moins 3 proclamations au Grand Hall, et 10 minutes entre deux chroniques.</p>
       </header>
 
       <!-- Main Column Content (DSS style) -->

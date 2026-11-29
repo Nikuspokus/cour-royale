@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen bg-background overflow-x-hidden">
+  <div class="relative min-h-screen bg-background overflow-x-clip">
     <VermeilToast v-if="userStore.authUser" />
 
     <!-- Desktop Navigation -->
@@ -12,7 +12,8 @@
       <!-- Mobile/Tablet Header -->
       <TopAppBar :class="[showSidebar ? 'md:hidden' : '']" />
       
-      <main :class="['flex-1 flex flex-col', isFullPage ? '' : '']">
+      <!-- La barre du haut est fixe : on réserve sa hauteur (6.5rem) là où elle est visible -->
+      <main :class="['flex-1 flex flex-col', topOffset]">
         <slot />
       </main>
 
@@ -35,5 +36,11 @@ const showNav = computed(() => !['index', 'onboarding-debutantes'].includes(rout
 
 // Check if page should be full-viewport (like landing)
 const isFullPage = computed(() => route.path === '/')
+
+// TopAppBar visible sur mobile/tablette ; masquée dès md quand la sidebar est là
+const topOffset = computed(() => {
+  if (isFullPage.value) return ''
+  return showSidebar.value ? 'pt-[6.5rem] md:pt-0' : 'pt-[6.5rem]'
+})
 </script>
 
