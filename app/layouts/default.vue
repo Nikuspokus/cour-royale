@@ -1,6 +1,6 @@
 <template>
   <div class="relative min-h-screen bg-background overflow-x-hidden">
-    <VermeilToast v-if="userStore.firebaseUser" />
+    <VermeilToast v-if="userStore.authUser" />
 
     <!-- Desktop Navigation -->
     <DesktopSidebar v-if="showSidebar" class="hidden md:flex" />

@@ -1,76 +1,72 @@
-# Nuxt Minimal Starter
+# Cour Royale
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Forum immersif à la Bridgerton : proclamations au Grand Hall, faveurs, rangs, succès et Gazette satirique de Lady Vermeil générée par IA.
 
-## Setup
+**Stack** : Nuxt 4 (SPA statique) · Pinia · Tailwind · GSAP · **Supabase** (Auth Google, Postgres + RLS, Realtime, Edge Function) · Gemma via l'API Gemini.
 
-Make sure to install dependencies:
+## Architecture
 
+```
+Navigateur (Nuxt SPA, hébergement statique)
+ ├─ Supabase Auth ........ connexion Google (PKCE)
+ ├─ Postgres + RLS ....... nobles, proclamations, likes, articles
+ ├─ Realtime ............. flux du Hall, Gazette, fiche du noble, présence
+ └─ Edge Function ........ vermeil-gossip → Gemini/Gemma → table articles
+```
+
+Règle d'or : **le client n'envoie que des intentions** (un texte, un like, un nouveau nom). Influence, réputation, rangs, compteurs et succès sont calculés par des triggers SQL. Les droits par colonne empêchent un utilisateur de s'attribuer des points depuis la console.
+
+| Fichier | Rôle |
+|---|---|
+| `supabase/migrations/20261129000000_init.sql` | Tables, RLS, triggers, RPC, seeds (succès + rangs), Realtime |
+| `supabase/functions/vermeil-gossip/index.ts` | Génération de la chronique (auth vérifiée, cooldown en base) |
+| `app/stores/user.ts` | Session, fiche noble, présence, profil |
+| `app/stores/court.ts` | Proclamations, likes, Gazette |
+| `app/pages/confirm.vue` | Retour OAuth Google |
+
+## Mise en place (faisable depuis le navigateur)
+
+### 1. Projet Supabase
+1. Crée un projet sur [supabase.com](https://supabase.com) (région `eu-west`, Paris ou Francfort).
+2. **SQL Editor → New query** : colle tout `supabase/migrations/20261129000000_init.sql`, puis **Run**.
+
+### 2. Connexion Google
+1. [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* → type **Web application**.
+2. *Authorized redirect URIs* : `https://<ref-du-projet>.supabase.co/auth/v1/callback`.
+3. Supabase → **Authentication → Sign In / Providers → Google** : active-le et colle le *Client ID* et le *Client secret*.
+4. Supabase → **Authentication → URL Configuration** :
+   - *Site URL* : l'URL de prod (ex. `https://cour-royale.netlify.app`)
+   - *Redirect URLs* : `http://localhost:3000/**` et `https://<ton-domaine>/**`
+
+### 3. Edge Function Lady Vermeil
+1. Supabase → **Edge Functions → Deploy a new function → Via Editor**, nom : `vermeil-gossip`.
+2. Colle le contenu de `supabase/functions/vermeil-gossip/index.ts`, puis déploie (laisse *Verify JWT* activé).
+3. **Edge Functions → Secrets** : ajoute `GEMINI_API_KEY` (clé de [Google AI Studio](https://aistudio.google.com/apikey)) et, si besoin, `GEMINI_MODEL` (par défaut `gemma-4-26b-a4b-it`).
+
+En CLI, l'équivalent : `supabase link`, `supabase db push`, `supabase functions deploy vermeil-gossip`, `supabase secrets set GEMINI_API_KEY=...`.
+
+### 4. Lancer en local
 ```bash
-# npm
+cp .env.example .env   # SUPABASE_URL + SUPABASE_KEY (Project Settings → API)
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+npm run dev            # http://localhost:3000
 ```
 
-## Development Server
+### 5. Déployer
+Hébergement statique (Netlify, Cloudflare Pages…) :
+- Build : `npm run generate`
+- Dossier publié : `.output/public`
+- Variables : `SUPABASE_URL`, `SUPABASE_KEY`
+- `public/_redirects` gère déjà le fallback SPA sur Netlify et Cloudflare Pages.
 
-Start the development server on `http://localhost:3000`:
+## Règles métier (côté base)
 
-```bash
-# npm
-npm run dev
+| Action | Effet |
+|---|---|
+| Inscription | Nom de noble unique généré (jamais le nom Google) + *Brevet de Noblesse* (+10 rép., +100 infl.) |
+| Proclamation | +10 influence, compteur Vermeil +1 ; 1 post / 10 s maximum |
+| Faveur reçue | +5 influence à l'auteur (retirée si le like est retiré ; rien en se likant soi-même) |
+| Connexion | Compteur `logons` +1, au plus une fois par heure |
+| Chronique | Cooldown global 10 min ; en automatique, 2 nouvelles proclamations minimum ; le noble visé gagne *Sujet de Scandale* |
 
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
-# cour-royale
+Encore statiques (mock) : Salle de Bal, Plis Scellés (messagerie), clubs du Boudoir, tendances.

@@ -26,7 +26,7 @@
 
     <div class="mt-auto border-t border-primary/5 pt-8 px-2">
       <!-- Authenticated User -->
-      <div v-if="userStore.firebaseUser" class="space-y-6">
+      <div v-if="userStore.authUser" class="space-y-6">
         <div class="flex items-center gap-4">
           <CameoAvatar :src="userStore.user.avatar" size="sm" class="ring-2 ring-primary/20" />
           <div class="flex-1 min-w-0">
@@ -44,7 +44,7 @@
       <!-- Guest / Login -->
       <div v-else class="space-y-4">
         <button 
-          @click="userStore.login" 
+          @click="userStore.login()" 
           class="w-full py-4 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-95 group overflow-hidden relative"
         >
           <div class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>

@@ -149,6 +149,7 @@ const generateGossip = async () => {
       alert("Lady Vermeil vient tout juste de sceller sa dernière lettre. Sa plume est encore humide d'encre... patience, une nouvelle chronique se prépare.")
     } else {
       alert("Lady Vermeil est indisposée, revenez plus tard.")
+      console.error(e)
     }
   } finally {
     isGenerating.value = false

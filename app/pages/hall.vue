@@ -153,25 +153,21 @@ const latestArticle = computed(() => courtStore.articles[0])
 
 const postProclamation = async () => {
   if (!newProclamation.value.trim() || isPublishing.value) return
-  
-  isPublishing.value = true
-  
-  // Simulate a delay for dramatic effect
-  await new Promise(resolve => setTimeout(resolve, 800))
 
-  courtStore.addPost({
-    author: userStore.user.name,
-    role: userStore.currentRank.title,
-    time: "À l'instant",
-    avatar: userStore.user.avatar,
-    content: newProclamation.value
-  })
-  
-  // Gagner de l'influence pour avoir pris la parole
-  userStore.addInfluence(150)
-  
-  newProclamation.value = ''
-  isPublishing.value = false
+  isPublishing.value = true
+  try {
+    // L'influence (+10) et les succès sont attribués par la base
+    await courtStore.addPost(newProclamation.value)
+    newProclamation.value = ''
+  } catch (e) {
+    if (e.message === 'trop_rapide') {
+      alert("Doucement, cher noble : une proclamation toutes les 10 secondes suffit à la Cour.")
+    } else {
+      alert("Votre proclamation n'a pu être scellée.")
+    }
+  } finally {
+    isPublishing.value = false
+  }
 }
 
 definePageMeta({

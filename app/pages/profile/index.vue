@@ -252,7 +252,7 @@
                 <p class="font-headline text-lg italic">Effet Grain de Film</p>
                 <p class="font-label text-[9px] uppercase tracking-widest text-outline">Immersion visuelle</p>
               </div>
-              <input type="checkbox" v-model="userStore.user.preferences.grainEffect" class="hidden peer">
+              <input type="checkbox" v-model="userStore.user.preferences.grainEffect" @change="userStore.savePreferences()" class="hidden peer">
               <div class="w-12 h-6 bg-stone-200 rounded-full peer-checked:bg-primary relative transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-6"></div>
             </label>
 
@@ -261,7 +261,7 @@
                 <p class="font-headline text-lg italic">Notifications</p>
                 <p class="font-label text-[9px] uppercase tracking-widest text-outline">Courriers scellés</p>
               </div>
-              <input type="checkbox" v-model="userStore.user.preferences.notifications" class="hidden peer">
+              <input type="checkbox" v-model="userStore.user.preferences.notifications" @change="userStore.savePreferences()" class="hidden peer">
               <div class="w-12 h-6 bg-stone-200 rounded-full peer-checked:bg-primary relative transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-6"></div>
             </label>
           </div>
@@ -369,6 +369,8 @@ const saveProfile = async () => {
     console.error("[Profile] Erreur interceptée:", error)
     if (error.message === 'NAME_TAKEN') {
       alert("Ce nom est déjà porté par un autre membre de la Cour.")
+    } else if (error.message === 'INVALID_VALUE') {
+      alert("Un nom de noble doit compter entre 2 et 60 caractères.")
     } else {
       alert("Le scellement de votre nom a rencontré un obstacle.")
     }

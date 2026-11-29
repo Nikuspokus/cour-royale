@@ -1,116 +1,178 @@
 import { defineStore } from 'pinia'
-import { useFirestore, useCollection } from 'vuefire'
-import { collection, doc, addDoc, updateDoc, arrayUnion, arrayRemove, query, orderBy, limit, runTransaction } from 'firebase/firestore'
+import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useUserStore } from './user'
 import mockData from '~/data/mock_data.json'
 
+const relativeTime = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
+
+function formatRelative(iso: string) {
+  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000)
+  const abs = Math.abs(seconds)
+  if (abs < 60) return "À l'instant"
+  if (abs < 3600) return relativeTime.format(Math.round(seconds / 60), 'minute')
+  if (abs < 86400) return relativeTime.format(Math.round(seconds / 3600), 'hour')
+  return relativeTime.format(Math.round(seconds / 86400), 'day')
+}
+
+// Lignes SQL -> objets attendus par les pages (mêmes noms qu'avant la migration)
+function toPost(row: any) {
+  return {
+    id: row.id,
+    authorId: row.author_id,
+    author: row.author_name,
+    avatar: row.author_avatar,
+    role: row.author_rank,
+    authorRank: row.author_rank,
+    content: row.content,
+    likes: row.likes_count,
+    comments: row.comments_count,
+    timestamp: row.created_at,
+    time: formatRelative(row.created_at)
+  }
+}
+
+function toArticle(row: any) {
+  return {
+    id: row.id,
+    title: row.title,
+    excerpt: row.excerpt,
+    content: row.content,
+    teaser: row.teaser,
+    author: row.author,
+    authorAvatar: row.author_avatar,
+    image: row.image,
+    category: row.category,
+    readTime: row.read_time,
+    scandalLevel: row.scandal_level,
+    targetNoble: row.target_noble,
+    isAIGenerated: row.is_ai_generated,
+    timestamp: row.created_at,
+    time: new Date(row.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+  }
+}
+
 export const useCourtStore = defineStore('court', () => {
-  const db = useFirestore()
+  const supabase = useSupabaseClient()
   const userStore = useUserStore()
 
-  // DSS Automation: cooldown/counter live in Firestore (meta/dssState),
-  // shared across every noble, so it doesn't reset on refresh or per-tab.
-  const isDssProcessing = ref(false)
-  const dssCooldownMs = 10 * 60 * 1000
-  const dssStateRef = doc(db, 'meta', 'dssState')
+  const posts = ref<ReturnType<typeof toPost>[]>([])
+  const articles = ref<ReturnType<typeof toArticle>[]>([])
+  const myLikes = ref(new Set<string>())
 
-  // Atomically checks + claims a trigger slot. bumpCounter counts this call
-  // as a new message (auto-trigger path); requireVolume also needs >=2
-  // messages banked (skipped for the manual "generate now" button).
-  async function claimDssSlot(opts: { bumpCounter: boolean; requireVolume: boolean }) {
-    const now = Date.now()
-    return runTransaction(db, async (tx) => {
-      const snap = await tx.get(dssStateRef)
-      const data = snap.exists() ? snap.data() as any : {}
-      const lastTrigger = data.lastTrigger || 0
-      const count = (data.messagesSinceLastTrigger || 0) + (opts.bumpCounter ? 1 : 0)
-
-      const timeOk = (now - lastTrigger) > dssCooldownMs
-      const volumeOk = !opts.requireVolume || count >= 2
-
-      if (timeOk && volumeOk) {
-        tx.set(dssStateRef, { lastTrigger: now, messagesSinceLastTrigger: 0 }, { merge: true })
-        return true
-      }
-      if (opts.bumpCounter) {
-        tx.set(dssStateRef, { messagesSinceLastTrigger: count, lastTrigger }, { merge: true })
-      }
-      return false
-    })
-  }
-
-  // Real-time collection for proclamations
-  const postsQuery = query(collection(db, 'proclamations'), orderBy('timestamp', 'desc'), limit(50))
-  const posts = useCollection(postsQuery)
-
-  // Real-time collection for articles (Gazette)
-  const articles = useCollection(collection(db, 'articles'))
-  
-  // Static/Mock clubs for now (could be migrated later)
+  // Clubs encore statiques (à migrer plus tard)
   const clubs = ref([...mockData.clubs])
 
+  let channel: RealtimeChannel | null = null
+
+  async function load() {
+    const [postsRes, articlesRes, likesRes] = await Promise.all([
+      supabase.from('proclamations').select('*').order('created_at', { ascending: false }).limit(50),
+      supabase.from('articles').select('*').order('created_at', { ascending: false }).limit(30),
+      supabase.from('likes').select('post_id').eq('user_id', userStore.userId!)
+    ])
+    posts.value = (postsRes.data ?? []).map(toPost)
+    articles.value = (articlesRes.data ?? []).map(toArticle)
+    myLikes.value = new Set((likesRes.data ?? []).map((l: any) => l.post_id))
+  }
+
+  function subscribe() {
+    channel = supabase
+      .channel('court-feed')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'proclamations' }, ({ new: row }) => {
+        if (posts.value.some(p => p.id === row.id)) return
+        posts.value = [toPost(row), ...posts.value].slice(0, 50)
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'proclamations' }, ({ new: row }) => {
+        posts.value = posts.value.map(p => (p.id === row.id ? toPost(row) : p))
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'articles' }, ({ new: row }) => {
+        if (articles.value.some(a => a.id === row.id)) return
+        articles.value = [toArticle(row), ...articles.value]
+      })
+      .subscribe()
+  }
+
+  async function reset() {
+    if (channel) await supabase.removeChannel(channel)
+    channel = null
+    posts.value = []
+    articles.value = []
+    myLikes.value = new Set()
+  }
+
+  // Les données ne sont lisibles qu'une fois connecté (RLS)
+  watch(() => userStore.userId, async (id, previousId) => {
+    if (id === previousId) return
+    await reset()
+    if (!id) return
+    await load()
+    subscribe()
+  }, { immediate: true })
+
+  // Like = une ligne dans `likes` ; le compteur et l'aura sont gérés par trigger SQL
   async function toggleLike(postId: string) {
-    if (!userStore.firebaseUser) return
-    
-    const postRef = doc(db, 'proclamations', postId)
-    const userId = userStore.firebaseUser.uid
-    const post = posts.value.find(p => p.id === postId)
-    
-    if (!post) return
+    if (!userStore.userId) return
+    const wasLiked = myLikes.value.has(postId)
 
-    const isCurrentlyLiked = post.likedBy?.includes(userId)
+    // Mise à jour optimiste, annulée en cas d'erreur
+    const next = new Set(myLikes.value)
+    wasLiked ? next.delete(postId) : next.add(postId)
+    myLikes.value = next
 
-    if (!isCurrentlyLiked) {
-      await updateDoc(postRef, {
-        likes: (post.likes || 0) + 1,
-        likedBy: arrayUnion(userId)
-      })
-    } else {
-      await updateDoc(postRef, {
-        likes: Math.max(0, (post.likes || 1) - 1),
-        likedBy: arrayRemove(userId)
-      })
+    const { error } = wasLiked
+      ? await supabase.from('likes').delete().eq('post_id', postId).eq('user_id', userStore.userId)
+      : await supabase.from('likes').insert({ post_id: postId })
+
+    if (error && error.code !== '23505') {
+      const rollback = new Set(myLikes.value)
+      wasLiked ? rollback.add(postId) : rollback.delete(postId)
+      myLikes.value = rollback
+      console.error('[Store] Faveur refusée :', error.message)
     }
   }
 
   function isLiked(postId: string) {
-    const userId = userStore.firebaseUser?.uid
-    if (!userId) return false
-    const post = posts.value.find(p => p.id === postId)
-    return post?.likedBy?.includes(userId) || false
+    return myLikes.value.has(postId)
   }
 
-  async function addPost(newPost: any) {
-    if (!userStore.firebaseUser) return
-    
-    await addDoc(collection(db, 'proclamations'), {
-      ...newPost,
-      authorId: userStore.firebaseUser.uid,
-      authorAvatar: userStore.user.avatar,
-      authorRank: userStore.currentRank.title,
-      timestamp: new Date().toISOString(),
-      likes: 0,
-      comments: 0,
-      likedBy: []
-    })
-    
-    // Reward the noble for their proclamation
-    await userStore.addInfluence(10)
-    await userStore.incrementStat('postsCount', 1)
+  // Seul le contenu est envoyé : auteur, rang, influence… sont posés par la base
+  async function addPost(content: string) {
+    if (!userStore.userId) return
 
-    // DSS LOGIC: bank this message, auto-trigger a chronicle if conditions are met
-    if (isDssProcessing.value) return
-    const shouldTrigger = await claimDssSlot({ bumpCounter: true, requireVolume: true })
-    if (shouldTrigger) {
-      isDssProcessing.value = true
-      try {
-        await generateChronicle()
-      } catch (err) {
-        console.error("[Store] Le Duc a eu un empêchement:", err)
-      } finally {
-        isDssProcessing.value = false
-      }
+    const { data, error } = await supabase
+      .from('proclamations')
+      .insert({ content })
+      .select()
+      .single()
+
+    if (error) {
+      if (error.message.includes('trop_rapide')) throw new Error('trop_rapide')
+      throw error
     }
+    if (data && !posts.value.some(p => p.id === data.id)) {
+      posts.value = [toPost(data), ...posts.value].slice(0, 50)
+    }
+
+    // Lady Vermeil décide côté serveur si elle prend la plume (cooldown + volume)
+    invokeVermeil('auto').catch(err => console.error('[Store] Lady Vermeil a eu un empêchement :', err))
+  }
+
+  async function invokeVermeil(mode: 'auto' | 'manual') {
+    const { data, error } = await supabase.functions.invoke('vermeil-gossip', { body: { mode } })
+    if (error) {
+      // Le corps d'erreur porte le code métier (insuffisance_de_potins, plume_encore_humide…)
+      const body = await (error as any).context?.json?.().catch(() => null)
+      throw new Error(body?.error ?? 'vermeil_indisposee')
+    }
+    if (data?.id && !articles.value.some(a => a.id === data.id)) {
+      articles.value = [toArticle(data), ...articles.value]
+    }
+    return data
+  }
+
+  // Bouton « générer maintenant » de la Gazette
+  function triggerLadyVermeil() {
+    return invokeVermeil('manual')
   }
 
   function getArticle(id: string) {
@@ -119,64 +181,6 @@ export const useCourtStore = defineStore('court', () => {
 
   function getClub(id: string) {
     return clubs.value.find(c => c.id === id)
-  }
-
-  // Manual "generate now" button: same cooldown, no message-volume requirement.
-  async function triggerLadyVermeil() {
-    if (posts.value.length < 3) {
-      throw new Error("insuffisance_de_potins")
-    }
-
-    const claimed = await claimDssSlot({ bumpCounter: false, requireVolume: false })
-    if (!claimed) {
-      throw new Error("plume_encore_humide")
-    }
-
-    return generateChronicle()
-  }
-
-  async function generateChronicle() {
-    try {
-      const response = await fetch('/api/vermeil/gossip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          proclamations: posts.value.slice(0, 15).map(p => ({
-            author: p.author || 'Un Noble',
-            content: p.content,
-            rank: p.authorRank || 'Inconnu'
-          }))
-        })
-      })
-
-      if (!response.ok) throw new Error('Échec API Vermeil')
-
-      const gossip = await response.json()
-      if (!gossip) return
-
-      // Publish to Firestore articles collection under the Lady Vermeil brand
-      await addDoc(collection(db, 'articles'), {
-        id: `vermeil-${Date.now()}`,
-        title: gossip.title,
-        excerpt: gossip.content.substring(0, 150) + '...',
-        content: gossip.content,
-        teaser: gossip.teaser || null,
-        author: 'Lady Vermeil',
-        authorAvatar: '/assets/lady-vermeil-cameo.png',
-        image: '/assets/gazette-lead.png', // Festive ball at Versailles
-        category: 'Chronique de Lady Vermeil',
-        readTime: '3 min',
-        scandalLevel: gossip.scandalLevel,
-        targetNoble: gossip.targetNoble || null,
-        isAIGenerated: true,
-        timestamp: new Date().toISOString()
-      })
-
-      return gossip
-    } catch (err) {
-      console.error("Le Duc est mécontent:", err)
-      throw err
-    }
   }
 
   return {

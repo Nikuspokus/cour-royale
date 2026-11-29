@@ -15,7 +15,7 @@
         </div>
 
         <!-- Imperial Status Card -->
-        <div v-if="userStore.firebaseUser" class="bg-stone-950/40 backdrop-blur-md p-8 rounded-sm border border-white/10 shadow-2xl space-y-4">
+        <div v-if="userStore.authUser" class="bg-stone-950/40 backdrop-blur-md p-8 rounded-sm border border-white/10 shadow-2xl space-y-4">
           <div class="flex justify-between items-end">
             <div class="text-left">
               <p class="font-label text-[10px] uppercase tracking-widest text-primary-container/60 mb-1">Votre Élévation</p>
@@ -126,6 +126,9 @@ import { useUserStore } from '~/stores/user'
 
 const courtStore = useCourtStore()
 const userStore = useUserStore()
+
+// Succès « Discret Courtisan » à la première visite (attribué par la base)
+onMounted(() => { userStore.visitBoudoir() })
 
 const isAllowed = (club) => {
   return userStore.currentRank.level >= club.minLevel

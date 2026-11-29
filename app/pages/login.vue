@@ -48,10 +48,17 @@
 </template>
 
 <script setup>
-const loginWithGoogle = () => {
-  // Simulation de connexion réussie
-  navigateTo('/hall')
-}
+import { useUserStore } from '~/stores/user'
+
+const route = useRoute()
+const userStore = useUserStore()
+
+// Déjà connecté : on file directement à destination
+watchEffect(() => {
+  if (userStore.authUser) navigateTo(route.query.redirect || '/hall')
+})
+
+const loginWithGoogle = () => userStore.login(route.query.redirect || '/hall')
 
 definePageMeta({
   layout: false // Full screen experience
