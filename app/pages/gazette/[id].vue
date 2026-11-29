@@ -72,7 +72,8 @@ const courtStore = useCourtStore()
 const article = computed(() => courtStore.getArticle(route.params.id))
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  middleware: 'auth'
 })
 </script>
 

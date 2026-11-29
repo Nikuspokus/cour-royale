@@ -50,17 +50,20 @@ export const useUserStore = defineStore('user', () => {
     }
   })
 
-  // --- Rangs (affichage ; le rang stocké sur les posts est calculé en base) ---
-  const ranks = mockData.nobleRanks as any[]
+  // --- Rangs : table `noble_ranks` (repli sur les données locales hors ligne) ---
+  const ranks = ref<any[]>(mockData.nobleRanks as any[])
+  supabase.from('noble_ranks').select('*').order('level').then(({ data }) => {
+    if (data?.length) ranks.value = data
+  })
 
   const currentRank = computed(() => {
-    if (!ranks?.length) return { title: 'Noble', level: 0, requirement: 0 }
-    return ranks.reduce((best, rank) => (user.value.influence >= rank.requirement ? rank : best), ranks[0])
+    if (!ranks.value.length) return { title: 'Noble', level: 0, requirement: 0 }
+    return ranks.value.reduce((best, rank) => (user.value.influence >= rank.requirement ? rank : best), ranks.value[0])
   })
 
   const nextRank = computed(() => {
-    const idx = ranks.findIndex(r => r.level === currentRank.value.level)
-    return ranks[idx + 1] || null
+    const idx = ranks.value.findIndex(r => r.level === currentRank.value.level)
+    return ranks.value[idx + 1] || null
   })
 
   const progression = computed(() => {
@@ -187,6 +190,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     user,
+    ranks,
     authUser,
     userId,
     currentRank,

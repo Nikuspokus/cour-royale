@@ -102,7 +102,7 @@
             "{{ club.description }}"
           </p>
           <div class="flex -space-x-4 overflow-hidden pt-6 border-t border-white/5 opacity-80">
-            <CameoAvatar v-for="i in 3" :key="i" :src="`https://picsum.photos/seed/${idx + i}/100/100`" size="sm" class="ring-2 ring-[#050510]" />
+            <CameoAvatar v-for="noble in courtStore.notables.slice(idx, idx + 3)" :key="noble.id" :src="noble.avatar" size="sm" class="ring-2 ring-[#050510]" />
           </div>
         </div>
       </div>
@@ -126,6 +126,7 @@ import { useUserStore } from '~/stores/user'
 
 const courtStore = useCourtStore()
 const userStore = useUserStore()
+const toast = useToast()
 
 // Succès « Discret Courtisan » à la première visite (attribué par la base)
 onMounted(() => { userStore.visitBoudoir() })
@@ -138,8 +139,7 @@ const enterClub = (club) => {
   if (isAllowed(club)) {
     navigateTo(`/boudoir/${club.id}`)
   } else {
-    // Dramatic notification could be added here
-    alert(`Votre rang de ${userStore.currentRank.title} ne vous permet pas encore d'entrer au ${club.name}. Gagnez de l'influence pour être admis.`)
+    toast.error(`Votre rang de ${userStore.currentRank.title} ne vous permet pas encore d'entrer au ${club.name}. Gagnez de l'influence pour être admis.`)
   }
 }
 

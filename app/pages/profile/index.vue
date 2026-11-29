@@ -247,6 +247,20 @@
           <h3 class="font-headline italic text-xl text-on-surface mb-8">Service du Palais</h3>
           
           <div class="space-y-8">
+            <!-- Installation PWA (proposée par le navigateur quand c'est possible) -->
+            <button
+              v-if="$pwa?.showInstallPrompt && !$pwa?.isPWAInstalled"
+              type="button"
+              class="w-full flex items-center justify-between gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-colors"
+              @click="$pwa.install()"
+            >
+              <div class="text-left space-y-1">
+                <p class="font-headline text-lg italic">Installer la Cour</p>
+                <p class="font-label text-[10px] uppercase tracking-widest opacity-60">Icône sur l'écran d'accueil, plein écran</p>
+              </div>
+              <span class="material-symbols-outlined text-primary text-3xl">install_mobile</span>
+            </button>
+
             <label class="flex items-center justify-between cursor-pointer group">
               <div class="space-y-1">
                 <p class="font-headline text-lg italic">Effet Grain de Film</p>
@@ -286,6 +300,7 @@ import achievementsData from '~/data/achievements.json'
 import gsap from 'gsap'
 
 const userStore = useUserStore()
+const toast = useToast()
 const isEditing = ref(false)
 const isSaving = ref(false)
 const sealRef = ref(null)
@@ -368,11 +383,11 @@ const saveProfile = async () => {
   } catch (error) {
     console.error("[Profile] Erreur interceptée:", error)
     if (error.message === 'NAME_TAKEN') {
-      alert("Ce nom est déjà porté par un autre membre de la Cour.")
+      toast.error("Ce nom est déjà porté par un autre membre de la Cour.")
     } else if (error.message === 'INVALID_VALUE') {
-      alert("Un nom de noble doit compter entre 2 et 60 caractères.")
+      toast.error("Un nom de noble doit compter entre 2 et 60 caractères.")
     } else {
-      alert("Le scellement de votre nom a rencontré un obstacle.")
+      toast.error("Le scellement de votre nom a rencontré un obstacle.")
     }
   } finally {
     isSaving.value = false
