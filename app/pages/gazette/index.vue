@@ -124,6 +124,7 @@ import { useUserStore } from '~/stores/user'
 
 const courtStore = useCourtStore()
 const userStore = useUserStore()
+const toast = useToast()
 
 const currentDate = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
@@ -144,11 +145,11 @@ const generateGossip = async () => {
     await courtStore.triggerLadyVermeil()
   } catch (e) {
     if (e.message === "insuffisance_de_potins") {
-      alert("Lady Vermeil soupire... Il n'y a pas assez de potins croustillants (au moins 3) au Grand Hall pour justifier sa précieuse plume.")
+      toast.error("Lady Vermeil soupire... Il n'y a pas assez de potins croustillants (au moins 3) au Grand Hall pour justifier sa précieuse plume.")
     } else if (e.message === "plume_encore_humide") {
-      alert("Lady Vermeil vient tout juste de sceller sa dernière lettre. Sa plume est encore humide d'encre... patience, une nouvelle chronique se prépare.")
+      toast.error("Lady Vermeil vient tout juste de sceller sa dernière lettre. Sa plume est encore humide d'encre... patience, une nouvelle chronique se prépare.")
     } else {
-      alert("Lady Vermeil est indisposée, revenez plus tard.")
+      toast.error("Lady Vermeil est indisposée, revenez plus tard.")
       console.error(e)
     }
   } finally {

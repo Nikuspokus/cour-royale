@@ -1,7 +1,10 @@
 <template>
   <div class="min-h-screen relative selection:bg-primary-container selection:text-on-background">
-    <!-- Global Noise/Grain Overlay -->
-    <div class="fixed inset-0 grain-overlay opacity-[0.01] z-[100] pointer-events-none"></div>
+    <!-- Grain argentique global (préférence « effet grain » du profil) -->
+    <div v-if="userStore.user.preferences.grainEffect" class="fixed inset-0 grain-overlay opacity-[0.04] z-[100] pointer-events-none"></div>
+
+    <ToastHost />
+    <NuxtPwaManifest />
     
     <VelvetCurtain ref="curtain" />
     
@@ -12,6 +15,9 @@
 </template>
 
 <script setup>
+import { useUserStore } from '~/stores/user'
+
+const userStore = useUserStore()
 const curtain = ref(null)
 const router = useRouter()
 

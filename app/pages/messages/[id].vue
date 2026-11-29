@@ -1,14 +1,14 @@
 <template>
   <div class="messages-thread min-h-screen bg-royal-ink">
     <!-- Message Thread Heading -->
-    <header class="pt-8 pb-6 px-6 text-center space-y-2 sticky top-0 z-10 bg-royal-ink/90 backdrop-blur-sm shadow-lg">
+    <header class="pt-6 pb-6 px-6 text-center space-y-2 sticky top-[6.5rem] md:top-0 z-10 bg-royal-ink/90 backdrop-blur-sm shadow-lg">
       <div class="flex justify-between items-center max-w-2xl mx-auto">
         <NuxtLink to="/messages" class="text-white/60 hover:text-white transition-colors">
           <span class="material-symbols-outlined">arrow_back</span>
         </NuxtLink>
         <div class="flex-1 text-center">
           <span class="font-label text-[10px] uppercase tracking-[0.3em] text-primary-container/80">Correspondance Privée</span>
-          <h2 class="font-headline text-3xl text-surface italic text-white/90">Comtesse de V.</h2>
+          <h2 class="font-headline text-3xl text-surface italic text-white/90">{{ correspondent?.name ?? '...' }}</h2>
         </div>
         <div class="w-8"></div> <!-- Spacer -->
       </div>
@@ -17,10 +17,11 @@
     <main class="pt-8 pb-48 px-6 max-w-2xl mx-auto space-y-12">
       <!-- The Conversation History -->
       <div class="space-y-10">
+        <p v-if="!thread.length" class="text-center font-body italic text-white/40">Aucun pli échangé. Votre plume attend.</p>
         <!-- Received Letter -->
-        <div v-for="(msg, index) in thread" :key="index" 
+        <div v-for="msg in thread" :key="msg.id" 
              :class="[msg.sent ? 'flex flex-col items-end ml-auto max-w-[85%] transform rotate-1' : 'flex flex-col items-start max-w-[85%] transform -rotate-1 anim-fade-in-up']"
-             :style="{ animationDelay: `${index * 0.1}s` }">
+>
           <div :class="[
             'parchment-texture p-8 letter-float rounded-sm relative',
             msg.sent ? 'bg-surface border-r-4 border-tertiary/20 text-right' : 'bg-[#fdfcf8] border-l-4 border-primary/20'
@@ -45,6 +46,7 @@
           <div class="flex-grow bg-[#fdfcf8] parchment-texture rounded-sm p-4 shadow-inner border border-primary/10">
             <textarea 
               v-model="newMessage"
+              maxlength="2000"
               class="w-full bg-transparent border-none focus:ring-0 font-cursive text-xl text-stone-800 placeholder-stone-400 resize-none min-h-[60px]" 
               placeholder="Écrivez votre pli..."
             ></textarea>
@@ -60,26 +62,49 @@
 </template>
 
 <script setup>
-import mockData from '~/data/mock_data.json'
+import { useLettersStore } from '~/stores/letters'
+import { useUserStore } from '~/stores/user'
 
+const route = useRoute()
+const lettersStore = useLettersStore()
+const userStore = useUserStore()
+const toast = useToast()
+
+const correspondentId = computed(() => String(route.params.id))
+const correspondent = ref(null)
+const thread = computed(() => lettersStore.thread(correspondentId.value))
 const newMessage = ref('')
+const sending = ref(false)
 
-// Default to comtesse-v for the demo
-const thread = ref([...mockData.threads['comtesse-v']])
+// On ne s'écrit pas à soi-même
+watchEffect(() => {
+  if (userStore.userId && correspondentId.value === userStore.userId) navigateTo('/messages', { replace: true })
+})
 
-const sendPli = () => {
-  if (!newMessage.value.trim()) return
-  thread.value.push({
-    sent: true,
-    text: newMessage.value,
-    time: "À l'instant"
-  })
-  newMessage.value = ''
+watch(correspondentId, async (id) => {
+  correspondent.value = await lettersStore.getNoble(id)
+}, { immediate: true })
+
+// Marque comme lus les plis reçus, y compris ceux qui arrivent pendant la lecture
+watch(() => thread.value.length, async () => {
+  await lettersStore.markRead(correspondentId.value)
+  await nextTick()
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+}, { immediate: true })
+
+const sendPli = async () => {
+  if (!newMessage.value.trim() || sending.value) return
+  sending.value = true
+  try {
+    await lettersStore.send(correspondentId.value, newMessage.value)
+    newMessage.value = ''
+  } catch (e) {
+    toast.error(courtError(e, "Le pli n'a pu être scellé."))
+  } finally {
+    sending.value = false
+  }
 }
 
-// Hide layout components when in this page if needed, 
-// but since we added the plum-velvet bg locally, it should be fine.
-// We might want to tell the layout to hide TopAppBar/Sidebar if we want full immersion.
 definePageMeta({
   layout: 'default',
   middleware: 'auth'
@@ -87,15 +112,13 @@ definePageMeta({
 </script>
 
 <style scoped>
+/* Sous mobile, la barre du haut est fixe (~6.5rem) : on décale le fil et l'en-tête collant */
 .messages-thread {
-  /* Ensure it fills the space correctly in the layout */
-  margin-top: -5rem; /* Offset the default layout padding if necessary */
-  padding-top: 5rem;
+  padding-top: 6.5rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .messages-thread {
-    margin-top: 0;
     padding-top: 0;
   }
 }

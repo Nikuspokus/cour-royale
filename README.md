@@ -19,6 +19,7 @@ Règle d'or : **le client n'envoie que des intentions** (un texte, un like, un n
 | Fichier | Rôle |
 |---|---|
 | `supabase/migrations/20261129000000_init.sql` | Tables, RLS, triggers, RPC, seeds (succès + rangs), Realtime |
+| `supabase/migrations/20261129120000_social.sql` | Commentaires, Salle de Bal, clubs, Plis Scellés |
 | `supabase/functions/vermeil-gossip/index.ts` | Génération de la chronique (auth vérifiée, cooldown en base) |
 | `app/stores/user.ts` | Session, fiche noble, présence, profil |
 | `app/stores/court.ts` | Proclamations, likes, Gazette |
@@ -53,11 +54,8 @@ npm run dev            # http://localhost:3000
 ```
 
 ### 5. Déployer
-Hébergement statique (Netlify, Cloudflare Pages…) :
-- Build : `npm run generate`
-- Dossier publié : `.output/public`
-- Variables : `SUPABASE_URL`, `SUPABASE_KEY`
-- `public/_redirects` gère déjà le fallback SPA sur Netlify et Cloudflare Pages.
+GitHub Actions publie sur GitHub Pages à chaque push sur `main` (`.github/workflows/deploy.yml`) :
+https://nikuspokus.github.io/cour-royale/. Chaque PR est vérifiée par un build (`ci.yml`).
 
 ## Règles métier (côté base)
 
@@ -68,5 +66,8 @@ Hébergement statique (Netlify, Cloudflare Pages…) :
 | Faveur reçue | +5 influence à l'auteur (retirée si le like est retiré ; rien en se likant soi-même) |
 | Connexion | Compteur `logons` +1, au plus une fois par heure |
 | Chronique | Cooldown global 10 min ; en automatique, 2 nouvelles proclamations minimum ; le noble visé gagne *Sujet de Scandale* |
+| Commentaire reçu | +3 influence à l'auteur du post (pas pour soi-même) ; 1 commentaire / 3 s |
+| Salle de Bal / clubs | 1 message / 2 s par salon ; un club n'est lisible qu'à partir de son niveau de rang |
+| Pli scellé | Visible uniquement par l'expéditeur et le destinataire ; le 1er envoi donne *Protecteur des Secrets* |
 
-Encore statiques (mock) : Salle de Bal, Plis Scellés (messagerie), clubs du Boudoir, tendances.
+Encore statique : le Forum Royal. L'app est installable (PWA) depuis le navigateur.

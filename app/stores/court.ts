@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useUserStore } from './user'
-import mockData from '~/data/mock_data.json'
 
 const relativeTime = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
 
@@ -59,17 +58,27 @@ export const useCourtStore = defineStore('court', () => {
   const articles = ref<ReturnType<typeof toArticle>[]>([])
   const myLikes = ref(new Set<string>())
 
-  // Clubs encore statiques (à migrer plus tard)
-  const clubs = ref([...mockData.clubs])
+  const clubs = ref<{ id: string; name: string; description: string; icon: string; minLevel: number }[]>([])
+  // Membres les plus influents (Hall : « Membres prééminents » et tendances)
+  const notables = ref<{ id: string; name: string; avatar: string; influence: number; likesReceived: number; joinedAt: string }[]>([])
 
   let channel: RealtimeChannel | null = null
 
   async function load() {
-    const [postsRes, articlesRes, likesRes] = await Promise.all([
+    const [postsRes, articlesRes, likesRes, clubsRes, noblesRes] = await Promise.all([
       supabase.from('proclamations').select('*').order('created_at', { ascending: false }).limit(50),
       supabase.from('articles').select('*').order('created_at', { ascending: false }).limit(30),
-      supabase.from('likes').select('post_id').eq('user_id', userStore.userId!)
+      supabase.from('likes').select('post_id').eq('user_id', userStore.userId!),
+      supabase.from('clubs').select('*').order('min_level'),
+      supabase.from('nobles').select('id, name, avatar, influence, likes_received, joined_at').order('influence', { ascending: false }).limit(12)
     ])
+    clubs.value = (clubsRes.data ?? []).map((c: any) => ({
+      id: c.id, name: c.name, description: c.description, icon: c.icon, minLevel: c.min_level
+    }))
+    notables.value = (noblesRes.data ?? []).map((n: any) => ({
+      id: n.id, name: n.name, avatar: asset(n.avatar), influence: n.influence,
+      likesReceived: n.likes_received, joinedAt: n.joined_at
+    }))
     posts.value = (postsRes.data ?? []).map(toPost)
     articles.value = (articlesRes.data ?? []).map(toArticle)
     myLikes.value = new Set((likesRes.data ?? []).map((l: any) => l.post_id))
@@ -98,6 +107,8 @@ export const useCourtStore = defineStore('court', () => {
     posts.value = []
     articles.value = []
     myLikes.value = new Set()
+    clubs.value = []
+    notables.value = []
   }
 
   // Les données ne sont lisibles qu'une fois connecté (RLS)
@@ -179,6 +190,20 @@ export const useCourtStore = defineStore('court', () => {
     return articles.value.find(a => a.id === id)
   }
 
+  // Pouls de la Cour calculé depuis les vraies fiches
+  const trends = computed(() => {
+    const list: { id: string; label: string; headline: string; up: boolean }[] = []
+    const [first] = notables.value
+    if (first) list.push({ id: 'influence', label: 'Influence', headline: `Ascension de ${first.name}`, up: true })
+    const favourite = [...notables.value].sort((a, b) => b.likesReceived - a.likesReceived)[0]
+    if (favourite && favourite.likesReceived > 0) {
+      list.push({ id: 'faveur', label: 'Faveur de la Cour', headline: `${favourite.name} collectionne les faveurs`, up: true })
+    }
+    const newest = [...notables.value].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt))[0]
+    if (newest) list.push({ id: 'arrivee', label: 'Nouvelle arrivée', headline: `${newest.name} fait son entrée`, up: true })
+    return list
+  })
+
   function getClub(id: string) {
     return clubs.value.find(c => c.id === id)
   }
@@ -187,6 +212,8 @@ export const useCourtStore = defineStore('court', () => {
     posts,
     articles,
     clubs,
+    notables,
+    trends,
     toggleLike,
     isLiked,
     addPost,

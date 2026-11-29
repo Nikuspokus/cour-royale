@@ -77,10 +77,9 @@
 
 <script setup>
 import { useUserStore } from '~/stores/user'
-import mockData from '~/data/mock_data.json'
 
 const userStore = useUserStore()
-const nobleRanks = ref([...mockData.nobleRanks].reverse()) // Show highest first
+const nobleRanks = computed(() => [...userStore.ranks].reverse()) // Du plus haut au plus bas
 
 const formatInfluence = (val) => {
   return val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val

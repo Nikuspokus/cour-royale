@@ -13,6 +13,7 @@
           class="absolute inset-0 bg-primary/10 rounded-full scale-110 active:duration-75 ring-1 ring-primary/30"
         ></div>
         
+        <span v-if="item.path === '/messages' && lettersStore.unreadTotal" class="absolute top-2 right-3 min-w-4 h-4 px-1 rounded-full bg-tertiary text-white text-[9px] font-bold flex items-center justify-center" :aria-label="`${lettersStore.unreadTotal} plis non lus`">{{ lettersStore.unreadTotal }}</span>
         <span class="material-symbols-outlined" :style="route.path === item.path ? 'font-variation-settings: \'FILL\' 1' : ''">
           {{ item.icon }}
         </span>
@@ -23,7 +24,10 @@
 </template>
 
 <script setup>
+import { useLettersStore } from '~/stores/letters'
+
 const route = useRoute()
+const lettersStore = useLettersStore()
 
 const navItems = [
   { label: 'Hall', path: '/hall', icon: 'fort' },
